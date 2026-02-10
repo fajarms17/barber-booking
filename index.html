@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reservasi AA Barber Home</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    p.subtitle {
+      text-align: center;
+      font-size: 14px;
+      opacity: .8;
+      margin-bottom: 24px;
+    }
+
+    label {
+      font-size: 14px;
+      margin-top: 14px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 24px;
+      border-radius: 12px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        background: linear-gradient(135deg, #020617, #020617);
+      }
+    }
+
+    .header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+  .logo {
+    width: 100px;
+    height: 100px;
+    max-width: 30vw;
+    max-height: 30vw;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+    
+    background: white;
+  }
+
+
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <img src="logo.png" alt="Logo AA Barber" class="logo">
+      <h1>Reservasi AA Barber Home</h1>
+      <p class="subtitle">Potong rambut tanpa antre</p>
+    </div>
+
+    <form id="bookingForm">
+      <label>Nama</label>
+      <input type="text" name="nama" placeholder="Nama kamu" required />
+
+      <label>No WhatsApp</label>
+      <input type="tel" name="whatsapp" placeholder="08xxxxxxxxxx" required />
+
+      <label>Tanggal</label>
+      <input type="date" name="tanggal" required />
+
+      <label>Jam</label>
+      <input type="time" name="jam" required />
+
+      <button type="submit">Reservasi Sekarang</button>
+      <div class="status" id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        nama: form.nama.value,
+        whatsapp: form.whatsapp.value,
+        tanggal: form.tanggal.value,
+        jam: form.jam.value
+      };
+
+      status.innerText = 'Mengirim...';
+
+      try {
+  const res = await fetch(
+    'https://script.google.com/macros/s/AKfycbwBc93FgRq4Mkcj7KDK41jz5OwoC-z85Ft-_t3Ir98RnlVBXZjkqJC4s2OIxuAYFxT6/exec',
+    {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }
+  );
+
+  const result = await res.json();
+
+  if (result.status === 'success') {
+    status.innerText = 'Reservasi berhasil ✅';
+    form.reset();
+  } else {
+    status.innerText = 'Jam sudah dibooking ❌';
+  }
+} catch {
+  status.innerText = 'Koneksi bermasalah ❌';
+}
+
+    });
+  </script>
+
+</body>
+</html>
