@@ -89,9 +89,9 @@
     }
 
     .header {
-  text-align: center;
-  margin-bottom: 24px;
-}
+      text-align: center;
+      margin-bottom: 24px;
+    }
 
   .logo {
     width: 100px;
@@ -105,12 +105,19 @@
     background: white;
   }
 
+  select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  background: white;
+  color: black;
+  font-size: 16px;
+}
 
 
   </style>
 </head>
 <body>
-
   <div class="container">
     <div class="header">
       <img src="logo.png" alt="Logo AA Barber" class="logo">
@@ -129,7 +136,8 @@
       <input type="date" name="tanggal" required />
 
       <label>Jam</label>
-      <input type="time" name="jam" required />
+      <select name="jam" id="jam" required></select>
+
 
       <button type="submit">Reservasi Sekarang</button>
       <div class="status" id="status"></div>
@@ -139,6 +147,43 @@
   <script>
     const form = document.getElementById('bookingForm');
     const status = document.getElementById('status');
+
+    const jamSelect = document.getElementById('jam');
+    const tanggalInput = form.tanggal;
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwGIf815QWSIWtbuWExnmXRsOLFOe_RDKdUaAHvCYcKyvzGjHjxF2wwQHgtVTljAztU/exec';
+
+    function generateJam(booked = []) {
+      jamSelect.innerHTML = '<option value="">Pilih jam</option>';
+
+      for (let h = 9; h < 21; h++) {
+        const jam = `${String(h).padStart(2, '0')}:00`;
+
+        const opt = document.createElement('option');
+        opt.value = jam;
+        opt.textContent = jam;
+
+        if (booked.includes(jam)) {
+          opt.disabled = true;
+          opt.textContent += ' (Booked)';
+        }
+
+        jamSelect.appendChild(opt);
+      }
+    }
+
+    tanggalInput.addEventListener('change', async () => {
+      jamSelect.innerHTML = '<option>Loading...</option>';
+
+      const res = await fetch(
+        `${GAS_URL}?tanggal=${tanggalInput.value}`
+      );
+
+      const booked = await res.json();
+      console.log('Booked dari backend:', booked);
+
+      generateJam(booked);
+    });
+
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -153,13 +198,11 @@
       status.innerText = 'Mengirim...';
 
       try {
-  const res = await fetch(
-    'https://script.google.com/macros/s/AKfycbwBc93FgRq4Mkcj7KDK41jz5OwoC-z85Ft-_t3Ir98RnlVBXZjkqJC4s2OIxuAYFxT6/exec',
-    {
-      method: 'POST',
-      body: JSON.stringify(data)
-    }
-  );
+        const res = await fetch(GAS_URL,
+        {
+          method: 'POST',
+          body: JSON.stringify(data)
+        });
 
   const result = await res.json();
 
@@ -169,9 +212,9 @@
   } else {
     status.innerText = 'Jam sudah dibooking ❌';
   }
-} catch {
-  status.innerText = 'Koneksi bermasalah ❌';
-}
+  } catch {
+    status.innerText = 'Koneksi bermasalah ❌';
+  }
 
     });
   </script>
